@@ -1,3 +1,26 @@
 # Ralph Progress Log
 Started: Wed Mar 11 07:33:12 PM -03 2026
 ---
+
+## Codebase Patterns
+- Base package: `com.alphaforum` with sub-packages: config, controller, dto, entity, exception, repository, security, service
+- Maven is installed at `/home/omar-gerson/.local/share/maven/bin/mvn` (add to PATH)
+- Use `mvn compile -q` for quick compilation checks (warnings from Java 25 are safe to ignore)
+- Spring Boot 3.3.6, Java 21 target (compiled with Java 25), PostgreSQL, Flyway, JWT (jjwt 0.12.6)
+- Jackson snake_case configured in application.yml
+- Environment variables for DB config: DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
+- JWT config via: JWT_SECRET, JWT_EXPIRATION_MS
+
+## 2026-03-11 - US-001
+- Initialized Spring Boot 3.3 Maven project with Java 21 target
+- Created pom.xml with all required dependencies (web, data-jpa, security, validation, postgresql, flyway, jjwt, springdoc, lombok, test)
+- Created application.yml with PostgreSQL (env vars), JPA (ddl-auto=validate), Jackson (snake_case)
+- Created base package structure with package-info.java files
+- Created AlphaForumApplication main class
+- Files changed: pom.xml, application.yml, AlphaForumApplication.java, 8x package-info.java, .gitignore, mvnw
+- **Learnings for future iterations:**
+  - Maven not pre-installed; downloaded to ~/.local/share/maven
+  - Java 25 on system but targeting Java 21 in pom.xml - compiles fine
+  - Java 25 produces jansi/Unsafe warnings - safe to ignore
+  - flyway-database-postgresql dependency needed alongside flyway-core for PostgreSQL support
+---
