@@ -14,4 +14,6 @@ public interface ThreadRepository extends JpaRepository<ForumThread, Long> {
     Page<ForumThread> findByCategoryIdOrderByIsPinnedDescCreatedAtDesc(Long categoryId, Pageable pageable);
 
     Optional<ForumThread> findBySlug(String slug);
+
+    boolean existsByCategoryId(Long categoryId);
 }
