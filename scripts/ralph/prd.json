@@ -204,7 +204,7 @@
       "id": "US-010",
       "title": "User profile endpoint",
       "priority": 10,
-      "passes": false,
+      "passes": true,
       "description": "Create UserController at /api/v1/users. GET /me (authenticated): return current user's profile from SecurityContext. PUT /me (authenticated): update displayName and avatarUrl from UpdateProfileRequest (validated). GET /{username} (public): return public profile (username, displayName, avatarUrl, createdAt, thread count, post count). Create UserService. DTOs: UserProfileResponse, PublicProfileResponse, UpdateProfileRequest. Do NOT expose email in public profiles.",
       "acceptanceCriteria": [
         "Authenticated users can view and update their own profile",

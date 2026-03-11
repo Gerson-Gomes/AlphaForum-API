@@ -154,3 +154,18 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - DB handles child post cleanup via ON DELETE SET NULL on parent_post_id (no app-level cascade needed for post deletion)
   - Flat list approach for nested replies: return parentPostId in response, let client reconstruct tree
 ---
+
+## 2026-03-11 - US-010
+- Created User profile endpoints: GET /me (authenticated), PUT /me (authenticated), GET /{username} (public)
+- DTOs: UserProfileResponse (full profile with email for authenticated user), PublicProfileResponse (no email, includes thread/post counts), UpdateProfileRequest (validated displayName/avatarUrl)
+- UserService with profile retrieval, partial update, and public profile with activity counts
+- UserController at /api/v1/users
+- Updated SecurityConfig to permit GET /api/v1/users/{username} without auth
+- Added countByAuthorId methods to ThreadRepository and PostRepository for activity counts
+- Files changed: UserProfileResponse.java, PublicProfileResponse.java, UpdateProfileRequest.java, UserService.java, UserController.java, SecurityConfig.java, ThreadRepository.java, PostRepository.java
+- **Learnings for future iterations:**
+  - Spring Data JPA auto-generates `countByFieldName()` methods - just declare them in the repository interface
+  - For /me endpoints, use `authentication.getName()` to get the username from SecurityContext
+  - Public profiles should never expose email - use a separate DTO (PublicProfileResponse) without the email field
+  - SecurityConfig needs specific path patterns for public GET endpoints on user profiles (e.g., `/api/v1/users/{username}`) while keeping /me endpoints authenticated
+---
