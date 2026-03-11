@@ -4,6 +4,7 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
 
 ## Codebase Patterns
 - Base package: `com.alphaforum` with sub-packages: config, controller, dto, entity, exception, repository, security, service
+- Lombok 1.18.42+ required for Java 25; also needs `--add-opens` compiler args for `jdk.compiler` modules
 - Lombok requires explicit `annotationProcessorPaths` in maven-compiler-plugin for Java 25 compilation
 - JwtService uses raw UTF-8 bytes for secret key (not Base64-encoded) - secret must be >= 32 bytes for HS256
 - SecurityConfig uses `@EnableMethodSecurity` for `@PreAuthorize` support on controller methods
@@ -87,4 +88,18 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - `@RequiredArgsConstructor` only generates constructor params for `final` fields
   - `@EnableMethodSecurity` on SecurityConfig is needed for `@PreAuthorize` annotations to work
   - Spring Security role authorities must be prefixed with `ROLE_` (e.g., `ROLE_ADMIN`) for `hasRole('ADMIN')` to match
+---
+
+## 2026-03-11 - US-006
+- Created auth DTOs: RegisterRequest (with @NotBlank, @Email, @Size validation), LoginRequest, AuthResponse (token, username, email, role)
+- Created AuthService with register (uniqueness checks, BCrypt hashing, JWT generation) and login (AuthenticationManager authentication, JWT generation) methods
+- Created AuthController at /api/v1/auth with POST /register (201) and POST /login (200)
+- Added BadCredentialsException handler in GlobalExceptionHandler for 401 on invalid login
+- Upgraded Lombok to 1.18.42 and added --add-opens compiler args to fix Java 25 clean compile issue
+- Files changed: RegisterRequest.java, LoginRequest.java, AuthResponse.java, AuthService.java, AuthController.java, GlobalExceptionHandler.java, pom.xml
+- **Learnings for future iterations:**
+  - Lombok 1.18.36 (Spring Boot 3.3.6 default) fails with Java 25 on `mvn clean compile` - upgrade to 1.18.42 and add `--add-opens=jdk.compiler/...` compiler args
+  - BadCredentialsException from Spring Security needs explicit handler in GlobalExceptionHandler (otherwise caught by generic Exception -> 500)
+  - AuthenticationManager.authenticate() throws BadCredentialsException for invalid credentials - no need to manually validate password
+  - Use UserDetailsService.loadUserByUsername() to get UserDetails for JWT generation after registration (the User entity != UserDetails)
 ---

@@ -107,7 +107,7 @@
       "id": "US-006",
       "title": "Auth endpoints: register and login",
       "priority": 6,
-      "passes": false,
+      "passes": true,
       "description": "Create AuthController at /api/v1/auth with two POST endpoints. POST /register: accepts RegisterRequest (username, email, password, displayName - all validated with @NotBlank, @Email, @Size), checks uniqueness of username and email (throw DuplicateResourceException if taken), creates User with BCrypt-hashed password and default USER role, returns AuthResponse (token, username, email, role). POST /login: accepts LoginRequest (username, password), authenticates via AuthenticationManager, returns AuthResponse with JWT. Create AuthService to encapsulate the business logic. DTOs: RegisterRequest, LoginRequest, AuthResponse.",
       "acceptanceCriteria": [
         "POST /api/v1/auth/register creates a user and returns a JWT",
