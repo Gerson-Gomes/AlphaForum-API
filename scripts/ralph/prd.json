@@ -15,19 +15,56 @@
   },
   "entities": {
     "User": {
-      "fields": ["id (UUID)", "username (unique)", "email (unique)", "passwordHash", "displayName", "avatarUrl", "role (ADMIN, MODERATOR, USER)", "createdAt", "updatedAt"],
+      "fields": [
+        "id (UUID)",
+        "username (unique)",
+        "email (unique)",
+        "passwordHash",
+        "displayName",
+        "avatarUrl",
+        "role (ADMIN, MODERATOR, USER)",
+        "createdAt",
+        "updatedAt"
+      ],
       "notes": "Passwords hashed with BCrypt. Roles control access to moderation and admin endpoints."
     },
     "Category": {
-      "fields": ["id (Long)", "name (unique)", "description", "slug (unique)", "displayOrder", "createdAt", "updatedAt"],
+      "fields": [
+        "id (Long)",
+        "name (unique)",
+        "description",
+        "slug (unique)",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ],
       "notes": "Top-level forum categories. Only admins can create/edit/delete."
     },
     "Thread": {
-      "fields": ["id (Long)", "title", "slug", "content", "isPinned", "isLocked", "authorId (FK User)", "categoryId (FK Category)", "createdAt", "updatedAt"],
+      "fields": [
+        "id (Long)",
+        "title",
+        "slug",
+        "content",
+        "isPinned",
+        "isLocked",
+        "authorId (FK User)",
+        "categoryId (FK Category)",
+        "createdAt",
+        "updatedAt"
+      ],
       "notes": "A discussion thread within a category. Authors can edit their own threads. Moderators can pin/lock."
     },
     "Post": {
-      "fields": ["id (Long)", "content", "authorId (FK User)", "threadId (FK Thread)", "parentPostId (FK Post, nullable)", "createdAt", "updatedAt"],
+      "fields": [
+        "id (Long)",
+        "content",
+        "authorId (FK User)",
+        "threadId (FK Thread)",
+        "parentPostId (FK Post, nullable)",
+        "createdAt",
+        "updatedAt"
+      ],
       "notes": "Replies within a thread. parentPostId enables nested replies. Authors can edit/delete their own posts."
     }
   },
@@ -121,7 +158,7 @@
       "id": "US-007",
       "title": "Category CRUD endpoints",
       "priority": 7,
-      "passes": false,
+      "passes": true,
       "description": "Create CategoryController at /api/v1/categories. GET / (public): list all categories ordered by displayOrder. GET /{slug} (public): get category by slug or 404. POST / (ADMIN only): create category from CreateCategoryRequest (name, description, displayOrder - validated). PUT /{id} (ADMIN only): update category from UpdateCategoryRequest. DELETE /{id} (ADMIN only): delete category (fail if it has threads, return 409). Create CategoryService with business logic. DTOs: CreateCategoryRequest, UpdateCategoryRequest, CategoryResponse. Use @PreAuthorize(\"hasRole('ADMIN')\") for admin-only endpoints.",
       "acceptanceCriteria": [
         "Public users can list and view categories",

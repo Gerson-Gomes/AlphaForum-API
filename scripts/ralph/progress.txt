@@ -18,6 +18,9 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
 - Jackson snake_case configured in application.yml
 - Environment variables for DB config: DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
 - JWT config via: JWT_SECRET, JWT_EXPIRATION_MS
+- When adding public GET endpoints, update SecurityConfig with `requestMatchers(HttpMethod.GET, "/api/v1/resource/**").permitAll()`
+- Slug generation pattern: Normalizer NFD -> ASCII-only -> lowercase -> replace non-alphanumeric with hyphens -> trim leading/trailing hyphens
+- For delete protection on FK relationships, use `existsByForeignKeyId()` repository methods (Spring Data auto-generates)
 
 ## 2026-03-11 - US-001
 - Initialized Spring Boot 3.3 Maven project with Java 21 target
@@ -102,4 +105,19 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - BadCredentialsException from Spring Security needs explicit handler in GlobalExceptionHandler (otherwise caught by generic Exception -> 500)
   - AuthenticationManager.authenticate() throws BadCredentialsException for invalid credentials - no need to manually validate password
   - Use UserDetailsService.loadUserByUsername() to get UserDetails for JWT generation after registration (the User entity != UserDetails)
+---
+
+## 2026-03-11 - US-007
+- Created Category CRUD endpoints with full admin-only write protection
+- DTOs: CreateCategoryRequest (validated name, optional description/displayOrder), UpdateCategoryRequest (partial update), CategoryResponse
+- CategoryService: slug auto-generation from name (Normalizer NFD + ASCII-only + lowercase), CRUD operations, delete protection (409 if category has threads)
+- CategoryController at /api/v1/categories: GET / and GET /{slug} (public), POST / (ADMIN), PUT /{id} (ADMIN), DELETE /{id} (ADMIN)
+- Updated SecurityConfig to permit GET /api/v1/categories/** without auth
+- Added existsByCategoryId to ThreadRepository for delete protection
+- Files changed: CreateCategoryRequest.java, UpdateCategoryRequest.java, CategoryResponse.java, CategoryService.java, CategoryController.java, SecurityConfig.java, ThreadRepository.java
+- **Learnings for future iterations:**
+  - When adding new public GET endpoints, update SecurityConfig to add `requestMatchers(HttpMethod.GET, ...)` - otherwise they require auth by default
+  - Slug generation: use `java.text.Normalizer` NFD form to strip diacritics, then ASCII-only filter + lowercase + replace non-alphanumeric with hyphens
+  - For delete protection, use `existsByForeignKeyId` repository methods (Spring Data auto-generates the query)
+  - `@PreAuthorize("hasRole('ADMIN')")` works because `@EnableMethodSecurity` is on SecurityConfig and roles are stored with ROLE_ prefix
 ---
