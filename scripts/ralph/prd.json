@@ -172,7 +172,7 @@
       "id": "US-008",
       "title": "Thread CRUD endpoints",
       "priority": 8,
-      "passes": false,
+      "passes": true,
       "description": "Create ThreadController at /api/v1/threads. GET /category/{categorySlug} (public): list threads in a category with pagination, sorted by pinned first then newest. GET /{slug} (public): get thread by slug or 404, include author info. POST / (authenticated): create thread from CreateThreadRequest (title, content, categoryId - validated), set author from SecurityContext, auto-generate slug from title. PUT /{id} (author only): update thread title/content. DELETE /{id} (author or MODERATOR/ADMIN): delete thread and cascade posts. PATCH /{id}/pin (MODERATOR/ADMIN): toggle isPinned. PATCH /{id}/lock (MODERATOR/ADMIN): toggle isLocked. Create ThreadService. DTOs: CreateThreadRequest, UpdateThreadRequest, ThreadResponse, ThreadSummaryResponse (for list view). Thread slugs must be unique - append a short hash if collision.",
       "acceptanceCriteria": [
         "Public users can list and view threads",

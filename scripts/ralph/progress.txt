@@ -21,6 +21,9 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
 - When adding public GET endpoints, update SecurityConfig with `requestMatchers(HttpMethod.GET, "/api/v1/resource/**").permitAll()`
 - Slug generation pattern: Normalizer NFD -> ASCII-only -> lowercase -> replace non-alphanumeric with hyphens -> trim leading/trailing hyphens
 - For delete protection on FK relationships, use `existsByForeignKeyId()` repository methods (Spring Data auto-generates)
+- For author-only operations, compare `entity.getAuthor().getUsername()` with `Authentication.getName()`
+- Use `@PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")` for mod/admin endpoints
+- Pagination capping: `PageRequest.of(page, Math.min(size, 100))` to enforce max page size
 
 ## 2026-03-11 - US-001
 - Initialized Spring Boot 3.3 Maven project with Java 21 target
@@ -120,4 +123,20 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - Slug generation: use `java.text.Normalizer` NFD form to strip diacritics, then ASCII-only filter + lowercase + replace non-alphanumeric with hyphens
   - For delete protection, use `existsByForeignKeyId` repository methods (Spring Data auto-generates the query)
   - `@PreAuthorize("hasRole('ADMIN')")` works because `@EnableMethodSecurity` is on SecurityConfig and roles are stored with ROLE_ prefix
+---
+
+## 2026-03-11 - US-008
+- Created Thread CRUD endpoints: list by category (paginated, pinned first), get by slug, create, update, delete, toggle pin, toggle lock
+- DTOs: CreateThreadRequest (validated title/content/categoryId), UpdateThreadRequest (partial update), ThreadResponse (full detail with author/category info), ThreadSummaryResponse (list view)
+- ThreadService: slug auto-generation with collision handling (appends hash or UUID suffix), author-only edit, author/mod/admin delete, pin/lock toggling
+- ThreadController at /api/v1/threads: GET /category/{categorySlug} and GET /{slug} (public), POST / (authenticated), PUT /{id} (author only), DELETE /{id} (author/mod/admin), PATCH /{id}/pin and PATCH /{id}/lock (MOD/ADMIN)
+- Updated SecurityConfig to permit GET /api/v1/threads/** without auth
+- Added existsBySlug to ThreadRepository for slug collision checking
+- Files changed: CreateThreadRequest.java, UpdateThreadRequest.java, ThreadResponse.java, ThreadSummaryResponse.java, ThreadService.java, ThreadController.java, SecurityConfig.java, ThreadRepository.java
+- **Learnings for future iterations:**
+  - Thread slug collision handling: first try base slug, then append short hash, then UUID substring as fallback
+  - For author-only operations, compare `thread.getAuthor().getUsername()` with authenticated username from `Authentication.getName()`
+  - For role-based delete (author OR mod/admin), load the User entity to check role enum directly
+  - Use `@PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")` for endpoints requiring moderator or admin access
+  - Pagination: use `PageRequest.of(page, Math.min(size, 100))` to cap max page size at 100
 ---
