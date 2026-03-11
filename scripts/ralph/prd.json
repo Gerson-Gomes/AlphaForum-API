@@ -80,7 +80,7 @@
       "id": "US-004",
       "title": "Global exception handling and error DTOs",
       "priority": 4,
-      "passes": false,
+      "passes": true,
       "description": "Create a global exception handler using @RestControllerAdvice. Define custom exceptions: ResourceNotFoundException, DuplicateResourceException, UnauthorizedException, ForbiddenException. Create an ErrorResponse DTO with fields: status (int), error (String), message (String), timestamp (Instant). Handle: ResourceNotFoundException -> 404, DuplicateResourceException -> 409, UnauthorizedException -> 401, ForbiddenException -> 403, MethodArgumentNotValidException -> 400 (with field-level validation errors), generic Exception -> 500. Also create a ValidationErrorResponse extending ErrorResponse with a Map<String, String> fieldErrors.",
       "acceptanceCriteria": [
         "Custom exception classes exist in the exception package",

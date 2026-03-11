@@ -56,3 +56,15 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - `@Builder.Default` is needed for fields with defaults when using Lombok `@Builder`
   - Hibernate's default Spring Boot physical naming strategy converts camelCase to snake_case automatically
 ---
+
+## 2026-03-11 - US-004
+- Created custom exception classes: ResourceNotFoundException, DuplicateResourceException, UnauthorizedException, ForbiddenException
+- Created ErrorResponse DTO (status, error, message, timestamp) and ValidationErrorResponse extending it (adds fieldErrors map)
+- Created GlobalExceptionHandler with @RestControllerAdvice handling all exception types
+- Files changed: ResourceNotFoundException.java, DuplicateResourceException.java, UnauthorizedException.java, ForbiddenException.java, ErrorResponse.java, ValidationErrorResponse.java, GlobalExceptionHandler.java
+- **Learnings for future iterations:**
+  - Lombok `@Builder` doesn't work well with DTO inheritance; use `@AllArgsConstructor` and construct manually instead
+  - `ValidationErrorResponse` extends `ErrorResponse` to add field-level errors for @Valid failures
+  - GlobalExceptionHandler maps: ResourceNotFound->404, Duplicate->409, Unauthorized->401, Forbidden->403, Validation->400, Generic->500
+  - `grep`, `tail`, `head` are not available in this environment; use dedicated tools or `cat`
+---
