@@ -23,4 +23,19 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - Java 25 on system but targeting Java 21 in pom.xml - compiles fine
   - Java 25 produces jansi/Unsafe warnings - safe to ignore
   - flyway-database-postgresql dependency needed alongside flyway-core for PostgreSQL support
+- Flyway migrations go in src/main/resources/db/migration with naming V{N}__{description}.sql
+- Use `IF NOT EXISTS` in CREATE TABLE for safety
+---
+
+## 2026-03-11 - US-002
+- Created four Flyway migration scripts: V1 (users), V2 (categories), V3 (threads), V4 (posts)
+- All tables have proper constraints (PK, FK, UNIQUE, NOT NULL, DEFAULT)
+- Foreign keys: threads.author_id -> users.id, threads.category_id -> categories.id, posts.author_id -> users.id, posts.thread_id -> threads.id (ON DELETE CASCADE), posts.parent_post_id -> posts.id (ON DELETE SET NULL)
+- Indexes on all FKs and commonly queried columns (slugs, composite index for thread listing)
+- Files changed: V1__create_users_table.sql, V2__create_categories_table.sql, V3__create_threads_table.sql, V4__create_posts_table.sql
+- **Learnings for future iterations:**
+  - Composite index on threads (category_id, is_pinned DESC, created_at DESC) for efficient category listing with pinned-first sort
+  - Composite index on posts (thread_id, created_at ASC) for efficient thread post listing
+  - ON DELETE CASCADE on posts.thread_id ensures thread deletion cascades to posts
+  - ON DELETE SET NULL on posts.parent_post_id preserves child replies when parent deleted
 ---

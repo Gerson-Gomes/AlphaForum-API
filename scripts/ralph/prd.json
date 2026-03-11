@@ -55,7 +55,7 @@
       "id": "US-002",
       "title": "Flyway database migrations for all entities",
       "priority": 2,
-      "passes": false,
+      "passes": true,
       "description": "Create Flyway migration scripts under src/main/resources/db/migration. V1__create_users_table.sql: users table with id (UUID, PK), username (varchar 50, unique, not null), email (varchar 255, unique, not null), password_hash (varchar 255, not null), display_name (varchar 100), avatar_url (varchar 512), role (varchar 20, default 'USER'), created_at (timestamp, default now), updated_at (timestamp, default now). V2__create_categories_table.sql: categories table with id (bigserial PK), name (varchar 100, unique, not null), description (text), slug (varchar 120, unique, not null), display_order (int, default 0), created_at, updated_at. V3__create_threads_table.sql: threads table with id (bigserial PK), title (varchar 255, not null), slug (varchar 280, unique, not null), content (text, not null), is_pinned (boolean, default false), is_locked (boolean, default false), author_id (UUID FK users, not null), category_id (bigint FK categories, not null), created_at, updated_at. V4__create_posts_table.sql: posts table with id (bigserial PK), content (text, not null), author_id (UUID FK users, not null), thread_id (bigint FK threads ON DELETE CASCADE, not null), parent_post_id (bigint FK posts ON DELETE SET NULL, nullable), created_at, updated_at. Add indexes on foreign keys and commonly queried columns.",
       "acceptanceCriteria": [
         "Four migration files exist under db/migration",
