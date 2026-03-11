@@ -21,7 +21,7 @@ spring:
     locations: classpath:db/migration
 
 jwt:
-  secret: ${JWT_SECRET:default-secret-key-for-development-only-change-in-production}
+  secret: ${JWT_SECRET:alpha-forum-dev-secret-key-change-me-in-production-at-least-32-bytes}
   expiration-ms: ${JWT_EXPIRATION_MS:86400000}
 
 server:
