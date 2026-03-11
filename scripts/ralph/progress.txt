@@ -24,6 +24,12 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
 - For author-only operations, compare `entity.getAuthor().getUsername()` with `Authentication.getName()`
 - Use `@PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")` for mod/admin endpoints
 - Pagination capping: `PageRequest.of(page, Math.min(size, 100))` to enforce max page size
+- Integration tests: use `BaseIntegrationTest` base class with `@SpringBootTest`, `@AutoConfigureMockMvc`, `@ActiveProfiles("test")`
+- Test isolation: Flyway `clean()` + `migrate()` in `@BeforeEach` (faster than `@DirtiesContext`)
+- Test database: local PostgreSQL `alphaforum_test` with `application-test.yml` config
+- ByteBuddy 1.15.11+ required for Mockito on Java 25; add `-XX:+EnableDynamicAgentLoading` to surefire argLine
+- When Mockito can't mock a final/sealed class, use real instance + `ReflectionTestUtils.setField()` for `@Value` fields
+- `AccessDeniedException` from `@PreAuthorize` needs explicit `@ExceptionHandler` in GlobalExceptionHandler (otherwise caught by generic handler -> 500)
 
 ## 2026-03-11 - US-001
 - Initialized Spring Boot 3.3 Maven project with Java 21 target
@@ -183,4 +189,23 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - `@OpenAPIDefinition` on the main application class is the simplest way to set API title/version/description
   - SecurityScheme name in OpenApiConfig must match what's used in `addSecurityItem` (e.g., "Bearer Authentication")
   - Swagger UI is already accessible without auth via SecurityConfig (permits `/swagger-ui/**` and `/v3/api-docs/**`)
+---
+
+## 2026-03-11 - US-012
+- Implemented comprehensive unit and integration test suite (51 tests total)
+- Unit tests: JwtServiceTest (6 tests), AuthServiceTest (5 tests), ThreadServiceTest (7 tests), PostServiceTest (8 tests)
+- Integration tests: AuthControllerIntegrationTest (5 tests), CategoryControllerIntegrationTest (7 tests), ThreadControllerIntegrationTest (6 tests), PostControllerIntegrationTest (6 tests), BaseIntegrationTest (shared base class)
+- Added Testcontainers dependencies to pom.xml (not usable due to Docker API version mismatch), used local PostgreSQL (alphaforum_test) instead
+- Upgraded byte-buddy to 1.15.11 for Java 25 compatibility, added -XX:+EnableDynamicAgentLoading surefire argLine
+- Created application-test.yml for test profile with local PostgreSQL config and Flyway clean/migrate
+- Fixed GlobalExceptionHandler: added AccessDeniedException handler (was falling through to generic 500)
+- Files changed: pom.xml, application-test.yml (new), BaseIntegrationTest.java (new), JwtServiceTest.java (new), AuthServiceTest.java (new), ThreadServiceTest.java (new), PostServiceTest.java (new), AuthControllerIntegrationTest.java (new), CategoryControllerIntegrationTest.java (new), ThreadControllerIntegrationTest.java (new), PostControllerIntegrationTest.java (new), GlobalExceptionHandler.java
+- **Learnings for future iterations:**
+  - Testcontainers 1.20.4 with docker-java 3.4.0 requires Docker API >= 1.40; Docker 29+ may not work with older Testcontainers
+  - For local PostgreSQL test setup: create dedicated test database, use Flyway clean/migrate in @BeforeEach for isolation
+  - ByteBuddy 1.14.19 (Spring Boot 3.3.6 default) cannot mock classes on Java 25; upgrade to 1.15.11+
+  - When Mockito can't mock a class, use a real instance with ReflectionTestUtils.setField() for private @Value fields
+  - Spring Security's AccessDeniedException from @PreAuthorize must have an explicit handler in GlobalExceptionHandler (otherwise generic Exception handler catches it -> 500)
+  - Use @ActiveProfiles("test") with application-test.yml for test-specific configuration
+  - Flyway clean/migrate is faster than @DirtiesContext for test isolation (avoids Spring context reload)
 ---

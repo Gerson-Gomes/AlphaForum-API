@@ -230,7 +230,7 @@
       "id": "US-012",
       "title": "Unit and integration tests",
       "priority": 12,
-      "passes": false,
+      "passes": true,
       "description": "Write tests for critical paths. Unit tests: JwtService (token generation, validation, expiry), AuthService (register, login, duplicates), ThreadService (create, authorization checks), PostService (create, locked thread check). Integration tests using @SpringBootTest with @AutoConfigureMockMvc and Testcontainers for PostgreSQL: AuthController (register, login, validation errors), CategoryController (CRUD with role checks), ThreadController (CRUD with auth), PostController (CRUD with locked thread). Use @WithMockUser and custom security test utilities. Aim for tests that verify the most critical business rules.",
       "acceptanceCriteria": [
         "Unit tests pass for JwtService, AuthService, ThreadService, PostService",
