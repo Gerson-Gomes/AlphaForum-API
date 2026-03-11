@@ -140,3 +140,17 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - Use `@PreAuthorize("hasAnyRole('MODERATOR', 'ADMIN')")` for endpoints requiring moderator or admin access
   - Pagination: use `PageRequest.of(page, Math.min(size, 100))` to cap max page size at 100
 ---
+
+## 2026-03-11 - US-009
+- Created Post CRUD endpoints with nested reply support
+- DTOs: CreatePostRequest (validated content/threadId, optional parentPostId), UpdatePostRequest (partial content update), PostResponse (includes author info, parentPostId for tree reconstruction)
+- PostService: create post (with locked thread check -> 403), update (author only), delete (author/mod/admin), list by thread (paginated, ascending), get by id
+- PostController at /api/v1/posts: GET /thread/{threadId} and GET /{id} (public), POST / (authenticated), PUT /{id} (author only), DELETE /{id} (author/mod/admin)
+- Updated SecurityConfig to permit GET /api/v1/posts/** without auth
+- Files changed: CreatePostRequest.java, UpdatePostRequest.java, PostResponse.java, PostService.java, PostController.java, SecurityConfig.java
+- **Learnings for future iterations:**
+  - Post entity has self-referencing @ManyToOne (parentPost) - handle null check in toResponse() for parentPostId
+  - Locked thread check: `thread.getIsLocked()` returns Boolean - check before allowing post creation
+  - DB handles child post cleanup via ON DELETE SET NULL on parent_post_id (no app-level cascade needed for post deletion)
+  - Flat list approach for nested replies: return parentPostId in response, let client reconstruct tree
+---

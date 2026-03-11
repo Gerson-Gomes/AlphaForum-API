@@ -188,7 +188,7 @@
       "id": "US-009",
       "title": "Post CRUD endpoints with nested replies",
       "priority": 9,
-      "passes": false,
+      "passes": true,
       "description": "Create PostController at /api/v1/posts. GET /thread/{threadId} (public): list posts in a thread with pagination, ordered by createdAt ascending, include author info. GET /{id} (public): get single post with author info. POST / (authenticated): create post from CreatePostRequest (content, threadId, parentPostId optional - validated), fail if thread is locked (403). PUT /{id} (author only): update post content. DELETE /{id} (author or MODERATOR/ADMIN): delete post (child replies get parentPostId set to null via DB cascade). Create PostService. DTOs: CreatePostRequest, UpdatePostRequest, PostResponse (include parentPostId and author info). GET /thread/{threadId} response should include a flat list - the client can reconstruct the tree using parentPostId.",
       "acceptanceCriteria": [
         "Public users can list and view posts",
