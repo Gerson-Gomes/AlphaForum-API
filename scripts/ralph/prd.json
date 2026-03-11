@@ -67,7 +67,7 @@
       "id": "US-003",
       "title": "JPA entities and repositories",
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "description": "Create JPA entity classes mapped to the database tables: User (with UUID id, @Enumerated Role), Category, Thread, Post. Use @ManyToOne for relationships, @CreationTimestamp and @UpdateTimestamp for audit fields. Use Lombok @Getter, @Setter, @NoArgsConstructor, @AllArgsConstructor, @Builder. Create Spring Data JPA repositories: UserRepository (findByUsername, findByEmail, existsByUsername, existsByEmail), CategoryRepository (findBySlug, findAllByOrderByDisplayOrderAsc), ThreadRepository (findByCategoryIdOrderByIsPinnedDescCreatedAtDesc with Pageable, findBySlug), PostRepository (findByThreadIdOrderByCreatedAtAsc with Pageable, findByAuthorId with Pageable).",
       "acceptanceCriteria": [
         "Four entity classes map correctly to the database schema",

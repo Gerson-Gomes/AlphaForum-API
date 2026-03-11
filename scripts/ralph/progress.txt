@@ -6,6 +6,10 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
 - Base package: `com.alphaforum` with sub-packages: config, controller, dto, entity, exception, repository, security, service
 - Maven is installed at `/home/omar-gerson/.local/share/maven/bin/mvn` (add to PATH)
 - Use `mvn compile -q` for quick compilation checks (warnings from Java 25 are safe to ignore)
+- Entity class for `threads` table is named `ForumThread` to avoid conflict with `java.lang.Thread`
+- All entities use `Instant` for timestamp fields with `@CreationTimestamp` / `@UpdateTimestamp`
+- All `@ManyToOne` relationships use `FetchType.LAZY`
+- Use `@Builder.Default` for fields with default values in entities that use `@Builder`
 - Spring Boot 3.3.6, Java 21 target (compiled with Java 25), PostgreSQL, Flyway, JWT (jjwt 0.12.6)
 - Jackson snake_case configured in application.yml
 - Environment variables for DB config: DB_HOST, DB_PORT, DB_NAME, DB_USERNAME, DB_PASSWORD
@@ -38,4 +42,17 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - Composite index on posts (thread_id, created_at ASC) for efficient thread post listing
   - ON DELETE CASCADE on posts.thread_id ensures thread deletion cascades to posts
   - ON DELETE SET NULL on posts.parent_post_id preserves child replies when parent deleted
+---
+
+## 2026-03-11 - US-003
+- Created JPA entity classes: User, Category, ForumThread, Post, and Role enum
+- Created Spring Data JPA repositories: UserRepository, CategoryRepository, ThreadRepository, PostRepository
+- All entities mapped to DB schema with proper column types, constraints, and relationships
+- Repositories include all specified query methods (findBySlug, findByUsername, paginated queries, etc.)
+- Files changed: Role.java, User.java, Category.java, ForumThread.java, Post.java, UserRepository.java, CategoryRepository.java, ThreadRepository.java, PostRepository.java
+- **Learnings for future iterations:**
+  - Named the Thread entity `ForumThread` to avoid conflict with `java.lang.Thread` - all references must use `ForumThread`
+  - Used `Instant` for timestamp fields (matches PostgreSQL TIMESTAMP type well)
+  - `@Builder.Default` is needed for fields with defaults when using Lombok `@Builder`
+  - Hibernate's default Spring Boot physical naming strategy converts camelCase to snake_case automatically
 ---
