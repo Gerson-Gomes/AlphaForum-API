@@ -16,4 +16,6 @@ public interface ThreadRepository extends JpaRepository<ForumThread, Long> {
     Optional<ForumThread> findBySlug(String slug);
 
     boolean existsByCategoryId(Long categoryId);
+
+    boolean existsBySlug(String slug);
 }
