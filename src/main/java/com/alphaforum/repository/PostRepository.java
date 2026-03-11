@@ -11,6 +11,8 @@ import java.util.UUID;
 @Repository
 public interface PostRepository extends JpaRepository<Post, Long> {
 
+    long countByAuthorId(UUID authorId);
+
     Page<Post> findByThreadIdOrderByCreatedAtAsc(Long threadId, Pageable pageable);
 
     Page<Post> findByAuthorId(UUID authorId, Pageable pageable);
