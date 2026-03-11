@@ -4,6 +4,9 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
 
 ## Codebase Patterns
 - Base package: `com.alphaforum` with sub-packages: config, controller, dto, entity, exception, repository, security, service
+- Lombok requires explicit `annotationProcessorPaths` in maven-compiler-plugin for Java 25 compilation
+- JwtService uses raw UTF-8 bytes for secret key (not Base64-encoded) - secret must be >= 32 bytes for HS256
+- SecurityConfig uses `@EnableMethodSecurity` for `@PreAuthorize` support on controller methods
 - Maven is installed at `/home/omar-gerson/.local/share/maven/bin/mvn` (add to PATH)
 - Use `mvn compile -q` for quick compilation checks (warnings from Java 25 are safe to ignore)
 - Entity class for `threads` table is named `ForumThread` to avoid conflict with `java.lang.Thread`
@@ -67,4 +70,21 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - `ValidationErrorResponse` extends `ErrorResponse` to add field-level errors for @Valid failures
   - GlobalExceptionHandler maps: ResourceNotFound->404, Duplicate->409, Unauthorized->401, Forbidden->403, Validation->400, Generic->500
   - `grep`, `tail`, `head` are not available in this environment; use dedicated tools or `cat`
+---
+
+## 2026-03-11 - US-005
+- Implemented JWT authentication and Spring Security configuration
+- Created JwtService with token generation (HS256), extraction, and validation using jjwt 0.12.6
+- Created CustomUserDetailsService loading users from UserRepository with ROLE_ prefix for authorities
+- Created JwtAuthenticationFilter (OncePerRequestFilter) extracting Bearer tokens from Authorization header
+- Created SecurityConfig: CSRF disabled, stateless sessions, public auth/swagger endpoints, BCrypt password encoder, AuthenticationManager bean
+- Fixed Lombok annotation processing by adding explicit annotationProcessorPaths to maven-compiler-plugin
+- Updated application.yml JWT secret default to be >= 32 bytes for HS256 requirements
+- Files changed: JwtService.java, CustomUserDetailsService.java, JwtAuthenticationFilter.java, SecurityConfig.java, pom.xml, application.yml
+- **Learnings for future iterations:**
+  - Lombok annotation processing needs explicit `annotationProcessorPaths` in maven-compiler-plugin for Java 25 - without it, @Getter/@Setter/@AllArgsConstructor are not generated
+  - Use `secret.getBytes(StandardCharsets.UTF_8)` for JWT secret key (not Base64 decode) - simpler and works with plain string env vars
+  - `@RequiredArgsConstructor` only generates constructor params for `final` fields
+  - `@EnableMethodSecurity` on SecurityConfig is needed for `@PreAuthorize` annotations to work
+  - Spring Security role authorities must be prefixed with `ROLE_` (e.g., `ROLE_ADMIN`) for `hasRole('ADMIN')` to match
 ---

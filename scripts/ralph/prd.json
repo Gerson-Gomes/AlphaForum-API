@@ -93,7 +93,7 @@
       "id": "US-005",
       "title": "JWT authentication and Spring Security config",
       "priority": 5,
-      "passes": false,
+      "passes": true,
       "description": "Implement JWT-based authentication. Create JwtService with methods: generateToken(UserDetails), extractUsername(String token), isTokenValid(String token, UserDetails). Use jjwt library with HS256 signing, configurable secret and expiration via application.yml (jwt.secret, jwt.expiration-ms defaulting to 86400000). Create JwtAuthenticationFilter extending OncePerRequestFilter that extracts Bearer token from Authorization header, validates it, and sets SecurityContext. Create CustomUserDetailsService implementing UserDetailsService that loads users by username from UserRepository. Configure SecurityConfig: disable CSRF, stateless sessions, permit /api/v1/auth/**, /swagger-ui/**, /v3/api-docs/** without auth, require auth for all other endpoints. Register JwtAuthenticationFilter before UsernamePasswordAuthenticationFilter. Expose AuthenticationManager and PasswordEncoder (BCrypt) beans.",
       "acceptanceCriteria": [
         "JwtService generates and validates tokens correctly",
