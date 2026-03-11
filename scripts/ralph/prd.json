@@ -1,0 +1,207 @@
+{
+  "projectName": "Alpha Forum API",
+  "branchName": "ralph/alpha-forum-api",
+  "description": "A RESTful CRUD API for a web forum built with Spring Boot 3, PostgreSQL, and JWT authentication. Supports users, categories, threads, posts, and replies with role-based access control.",
+  "techStack": {
+    "language": "Java 21",
+    "framework": "Spring Boot 3.3",
+    "database": "PostgreSQL",
+    "orm": "Spring Data JPA / Hibernate",
+    "auth": "Spring Security + JWT (jjwt)",
+    "build": "Maven",
+    "testing": "JUnit 5 + Mockito + Spring Boot Test",
+    "docs": "SpringDoc OpenAPI (Swagger UI)",
+    "migration": "Flyway"
+  },
+  "entities": {
+    "User": {
+      "fields": ["id (UUID)", "username (unique)", "email (unique)", "passwordHash", "displayName", "avatarUrl", "role (ADMIN, MODERATOR, USER)", "createdAt", "updatedAt"],
+      "notes": "Passwords hashed with BCrypt. Roles control access to moderation and admin endpoints."
+    },
+    "Category": {
+      "fields": ["id (Long)", "name (unique)", "description", "slug (unique)", "displayOrder", "createdAt", "updatedAt"],
+      "notes": "Top-level forum categories. Only admins can create/edit/delete."
+    },
+    "Thread": {
+      "fields": ["id (Long)", "title", "slug", "content", "isPinned", "isLocked", "authorId (FK User)", "categoryId (FK Category)", "createdAt", "updatedAt"],
+      "notes": "A discussion thread within a category. Authors can edit their own threads. Moderators can pin/lock."
+    },
+    "Post": {
+      "fields": ["id (Long)", "content", "authorId (FK User)", "threadId (FK Thread)", "parentPostId (FK Post, nullable)", "createdAt", "updatedAt"],
+      "notes": "Replies within a thread. parentPostId enables nested replies. Authors can edit/delete their own posts."
+    }
+  },
+  "apiDesign": {
+    "basePath": "/api/v1",
+    "pagination": "Offset-based with page/size params, default page size 20, max 100",
+    "errorFormat": "{ \"status\": int, \"error\": string, \"message\": string, \"timestamp\": ISO-8601 }",
+    "conventions": "RESTful naming, plural nouns, HTTP status codes, snake_case JSON fields via Jackson config"
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Project scaffolding and configuration",
+      "priority": 1,
+      "passes": false,
+      "description": "Initialize a Spring Boot 3.3 Maven project with Java 21. Configure dependencies: spring-boot-starter-web, spring-boot-starter-data-jpa, spring-boot-starter-security, spring-boot-starter-validation, postgresql driver, flyway-core, jjwt (api, impl, jackson), springdoc-openapi-starter-webmvc-ui, lombok, spring-boot-starter-test. Set up application.yml with PostgreSQL connection (use env vars for credentials), JPA/Hibernate config (ddl-auto=validate, show-sql=false), and Jackson snake_case config. Create the base package structure: config, controller, dto, entity, exception, repository, security, service.",
+      "acceptanceCriteria": [
+        "Project compiles with mvn compile",
+        "Package structure exists: config, controller, dto, entity, exception, repository, security, service",
+        "application.yml configured with PostgreSQL, JPA, and Jackson settings",
+        "All required dependencies are in pom.xml"
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Flyway database migrations for all entities",
+      "priority": 2,
+      "passes": false,
+      "description": "Create Flyway migration scripts under src/main/resources/db/migration. V1__create_users_table.sql: users table with id (UUID, PK), username (varchar 50, unique, not null), email (varchar 255, unique, not null), password_hash (varchar 255, not null), display_name (varchar 100), avatar_url (varchar 512), role (varchar 20, default 'USER'), created_at (timestamp, default now), updated_at (timestamp, default now). V2__create_categories_table.sql: categories table with id (bigserial PK), name (varchar 100, unique, not null), description (text), slug (varchar 120, unique, not null), display_order (int, default 0), created_at, updated_at. V3__create_threads_table.sql: threads table with id (bigserial PK), title (varchar 255, not null), slug (varchar 280, unique, not null), content (text, not null), is_pinned (boolean, default false), is_locked (boolean, default false), author_id (UUID FK users, not null), category_id (bigint FK categories, not null), created_at, updated_at. V4__create_posts_table.sql: posts table with id (bigserial PK), content (text, not null), author_id (UUID FK users, not null), thread_id (bigint FK threads ON DELETE CASCADE, not null), parent_post_id (bigint FK posts ON DELETE SET NULL, nullable), created_at, updated_at. Add indexes on foreign keys and commonly queried columns.",
+      "acceptanceCriteria": [
+        "Four migration files exist under db/migration",
+        "All tables have proper constraints, foreign keys, and indexes",
+        "Migrations are ordered V1 through V4"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "JPA entities and repositories",
+      "priority": 3,
+      "passes": false,
+      "description": "Create JPA entity classes mapped to the database tables: User (with UUID id, @Enumerated Role), Category, Thread, Post. Use @ManyToOne for relationships, @CreationTimestamp and @UpdateTimestamp for audit fields. Use Lombok @Getter, @Setter, @NoArgsConstructor, @AllArgsConstructor, @Builder. Create Spring Data JPA repositories: UserRepository (findByUsername, findByEmail, existsByUsername, existsByEmail), CategoryRepository (findBySlug, findAllByOrderByDisplayOrderAsc), ThreadRepository (findByCategoryIdOrderByIsPinnedDescCreatedAtDesc with Pageable, findBySlug), PostRepository (findByThreadIdOrderByCreatedAtAsc with Pageable, findByAuthorId with Pageable).",
+      "acceptanceCriteria": [
+        "Four entity classes map correctly to the database schema",
+        "All relationships use @ManyToOne with proper fetch types",
+        "Repository interfaces include the specified query methods",
+        "Project compiles successfully"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Global exception handling and error DTOs",
+      "priority": 4,
+      "passes": false,
+      "description": "Create a global exception handler using @RestControllerAdvice. Define custom exceptions: ResourceNotFoundException, DuplicateResourceException, UnauthorizedException, ForbiddenException. Create an ErrorResponse DTO with fields: status (int), error (String), message (String), timestamp (Instant). Handle: ResourceNotFoundException -> 404, DuplicateResourceException -> 409, UnauthorizedException -> 401, ForbiddenException -> 403, MethodArgumentNotValidException -> 400 (with field-level validation errors), generic Exception -> 500. Also create a ValidationErrorResponse extending ErrorResponse with a Map<String, String> fieldErrors.",
+      "acceptanceCriteria": [
+        "Custom exception classes exist in the exception package",
+        "GlobalExceptionHandler handles all listed exception types",
+        "Error responses follow the defined JSON format",
+        "Validation errors include field-level details"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "JWT authentication and Spring Security config",
+      "priority": 5,
+      "passes": false,
+      "description": "Implement JWT-based authentication. Create JwtService with methods: generateToken(UserDetails), extractUsername(String token), isTokenValid(String token, UserDetails). Use jjwt library with HS256 signing, configurable secret and expiration via application.yml (jwt.secret, jwt.expiration-ms defaulting to 86400000). Create JwtAuthenticationFilter extending OncePerRequestFilter that extracts Bearer token from Authorization header, validates it, and sets SecurityContext. Create CustomUserDetailsService implementing UserDetailsService that loads users by username from UserRepository. Configure SecurityConfig: disable CSRF, stateless sessions, permit /api/v1/auth/**, /swagger-ui/**, /v3/api-docs/** without auth, require auth for all other endpoints. Register JwtAuthenticationFilter before UsernamePasswordAuthenticationFilter. Expose AuthenticationManager and PasswordEncoder (BCrypt) beans.",
+      "acceptanceCriteria": [
+        "JwtService generates and validates tokens correctly",
+        "JwtAuthenticationFilter extracts and validates Bearer tokens",
+        "SecurityConfig permits public endpoints and secures protected ones",
+        "BCrypt password encoder is configured",
+        "Swagger UI is accessible without auth"
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "Auth endpoints: register and login",
+      "priority": 6,
+      "passes": false,
+      "description": "Create AuthController at /api/v1/auth with two POST endpoints. POST /register: accepts RegisterRequest (username, email, password, displayName - all validated with @NotBlank, @Email, @Size), checks uniqueness of username and email (throw DuplicateResourceException if taken), creates User with BCrypt-hashed password and default USER role, returns AuthResponse (token, username, email, role). POST /login: accepts LoginRequest (username, password), authenticates via AuthenticationManager, returns AuthResponse with JWT. Create AuthService to encapsulate the business logic. DTOs: RegisterRequest, LoginRequest, AuthResponse.",
+      "acceptanceCriteria": [
+        "POST /api/v1/auth/register creates a user and returns a JWT",
+        "POST /api/v1/auth/login authenticates and returns a JWT",
+        "Duplicate username/email returns 409",
+        "Invalid credentials return 401",
+        "Input validation returns 400 with field errors"
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "Category CRUD endpoints",
+      "priority": 7,
+      "passes": false,
+      "description": "Create CategoryController at /api/v1/categories. GET / (public): list all categories ordered by displayOrder. GET /{slug} (public): get category by slug or 404. POST / (ADMIN only): create category from CreateCategoryRequest (name, description, displayOrder - validated). PUT /{id} (ADMIN only): update category from UpdateCategoryRequest. DELETE /{id} (ADMIN only): delete category (fail if it has threads, return 409). Create CategoryService with business logic. DTOs: CreateCategoryRequest, UpdateCategoryRequest, CategoryResponse. Use @PreAuthorize(\"hasRole('ADMIN')\") for admin-only endpoints.",
+      "acceptanceCriteria": [
+        "Public users can list and view categories",
+        "Only ADMIN role can create, update, and delete categories",
+        "Category slugs are auto-generated from names",
+        "Deleting a category with threads returns 409",
+        "Validation errors return 400"
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "Thread CRUD endpoints",
+      "priority": 8,
+      "passes": false,
+      "description": "Create ThreadController at /api/v1/threads. GET /category/{categorySlug} (public): list threads in a category with pagination, sorted by pinned first then newest. GET /{slug} (public): get thread by slug or 404, include author info. POST / (authenticated): create thread from CreateThreadRequest (title, content, categoryId - validated), set author from SecurityContext, auto-generate slug from title. PUT /{id} (author only): update thread title/content. DELETE /{id} (author or MODERATOR/ADMIN): delete thread and cascade posts. PATCH /{id}/pin (MODERATOR/ADMIN): toggle isPinned. PATCH /{id}/lock (MODERATOR/ADMIN): toggle isLocked. Create ThreadService. DTOs: CreateThreadRequest, UpdateThreadRequest, ThreadResponse, ThreadSummaryResponse (for list view). Thread slugs must be unique - append a short hash if collision.",
+      "acceptanceCriteria": [
+        "Public users can list and view threads",
+        "Authenticated users can create threads",
+        "Only thread authors can edit their threads",
+        "Authors, moderators, and admins can delete threads",
+        "Moderators and admins can pin/lock threads",
+        "Posting to a locked thread is prevented (handled in US-009)",
+        "Pagination works correctly with pinned threads first"
+      ]
+    },
+    {
+      "id": "US-009",
+      "title": "Post CRUD endpoints with nested replies",
+      "priority": 9,
+      "passes": false,
+      "description": "Create PostController at /api/v1/posts. GET /thread/{threadId} (public): list posts in a thread with pagination, ordered by createdAt ascending, include author info. GET /{id} (public): get single post with author info. POST / (authenticated): create post from CreatePostRequest (content, threadId, parentPostId optional - validated), fail if thread is locked (403). PUT /{id} (author only): update post content. DELETE /{id} (author or MODERATOR/ADMIN): delete post (child replies get parentPostId set to null via DB cascade). Create PostService. DTOs: CreatePostRequest, UpdatePostRequest, PostResponse (include parentPostId and author info). GET /thread/{threadId} response should include a flat list - the client can reconstruct the tree using parentPostId.",
+      "acceptanceCriteria": [
+        "Public users can list and view posts",
+        "Authenticated users can create posts in unlocked threads",
+        "Posting to a locked thread returns 403",
+        "Nested replies work via parentPostId",
+        "Only post authors can edit their posts",
+        "Authors, moderators, and admins can delete posts",
+        "Pagination works correctly"
+      ]
+    },
+    {
+      "id": "US-010",
+      "title": "User profile endpoint",
+      "priority": 10,
+      "passes": false,
+      "description": "Create UserController at /api/v1/users. GET /me (authenticated): return current user's profile from SecurityContext. PUT /me (authenticated): update displayName and avatarUrl from UpdateProfileRequest (validated). GET /{username} (public): return public profile (username, displayName, avatarUrl, createdAt, thread count, post count). Create UserService. DTOs: UserProfileResponse, PublicProfileResponse, UpdateProfileRequest. Do NOT expose email in public profiles.",
+      "acceptanceCriteria": [
+        "Authenticated users can view and update their own profile",
+        "Public profiles show username, display name, avatar, join date, and activity counts",
+        "Email is never exposed in public profile responses",
+        "Validation errors return 400"
+      ]
+    },
+    {
+      "id": "US-011",
+      "title": "OpenAPI documentation with SpringDoc",
+      "priority": 11,
+      "passes": false,
+      "description": "Configure SpringDoc OpenAPI for automatic API documentation. Add @OpenAPIDefinition on the main application class with title 'Alpha Forum API', version 'v1', description. Configure SecurityScheme for Bearer JWT in OpenAPI config. Add @Tag annotations on all controllers. Add @Operation and @ApiResponse annotations on controller methods for clear documentation. Swagger UI should be accessible at /swagger-ui.html without authentication.",
+      "acceptanceCriteria": [
+        "Swagger UI loads at /swagger-ui.html",
+        "All endpoints are documented with descriptions",
+        "JWT Bearer auth is configurable in Swagger UI",
+        "Request/response schemas are visible"
+      ]
+    },
+    {
+      "id": "US-012",
+      "title": "Unit and integration tests",
+      "priority": 12,
+      "passes": false,
+      "description": "Write tests for critical paths. Unit tests: JwtService (token generation, validation, expiry), AuthService (register, login, duplicates), ThreadService (create, authorization checks), PostService (create, locked thread check). Integration tests using @SpringBootTest with @AutoConfigureMockMvc and Testcontainers for PostgreSQL: AuthController (register, login, validation errors), CategoryController (CRUD with role checks), ThreadController (CRUD with auth), PostController (CRUD with locked thread). Use @WithMockUser and custom security test utilities. Aim for tests that verify the most critical business rules.",
+      "acceptanceCriteria": [
+        "Unit tests pass for JwtService, AuthService, ThreadService, PostService",
+        "Integration tests verify auth, category, thread, and post endpoints",
+        "Tests use Testcontainers for real PostgreSQL",
+        "All tests pass with mvn test",
+        "Critical auth and authorization paths are covered"
+      ]
+    }
+  ]
+}
