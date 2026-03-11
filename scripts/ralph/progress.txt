@@ -169,3 +169,18 @@ Started: Wed Mar 11 07:33:12 PM -03 2026
   - Public profiles should never expose email - use a separate DTO (PublicProfileResponse) without the email field
   - SecurityConfig needs specific path patterns for public GET endpoints on user profiles (e.g., `/api/v1/users/{username}`) while keeping /me endpoints authenticated
 ---
+
+## 2026-03-11 - US-011
+- Configured SpringDoc OpenAPI documentation for the entire API
+- Added `@OpenAPIDefinition` on AlphaForumApplication with title, version, and description
+- Created `OpenApiConfig` class with JWT Bearer SecurityScheme for Swagger UI auth
+- Added `@Tag` annotations on all 5 controllers (Authentication, Categories, Threads, Posts, Users)
+- Added `@Operation` and `@ApiResponses` annotations on all controller methods with descriptions and response codes
+- Files changed: AlphaForumApplication.java, OpenApiConfig.java (new), AuthController.java, CategoryController.java, ThreadController.java, PostController.java, UserController.java
+- **Learnings for future iterations:**
+  - SpringDoc OpenAPI annotations: `@Tag` on controller class, `@Operation` on methods, `@ApiResponses`/`@ApiResponse` for response codes
+  - JWT SecurityScheme in OpenAPI: use `SecurityScheme.Type.HTTP` with scheme "bearer" and bearerFormat "JWT"
+  - `@OpenAPIDefinition` on the main application class is the simplest way to set API title/version/description
+  - SecurityScheme name in OpenApiConfig must match what's used in `addSecurityItem` (e.g., "Bearer Authentication")
+  - Swagger UI is already accessible without auth via SecurityConfig (permits `/swagger-ui/**` and `/v3/api-docs/**`)
+---

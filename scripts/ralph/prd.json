@@ -217,7 +217,7 @@
       "id": "US-011",
       "title": "OpenAPI documentation with SpringDoc",
       "priority": 11,
-      "passes": false,
+      "passes": true,
       "description": "Configure SpringDoc OpenAPI for automatic API documentation. Add @OpenAPIDefinition on the main application class with title 'Alpha Forum API', version 'v1', description. Configure SecurityScheme for Bearer JWT in OpenAPI config. Add @Tag annotations on all controllers. Add @Operation and @ApiResponse annotations on controller methods for clear documentation. Swagger UI should be accessible at /swagger-ui.html without authentication.",
       "acceptanceCriteria": [
         "Swagger UI loads at /swagger-ui.html",
